@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import io
 
 # ---------------------------------------------------------
-# 1. إعدادات الصفحة ودعم اللغة العربية (RTL)
+# 1. إعدادات الصفحة ودعم اللغة العربية الصحيح (RTL + LTR Isolation)
 # ---------------------------------------------------------
 st.set_page_config(
     page_title="حاسبة ومحاكية الامتزاز الكيميائي الشاملة",
@@ -17,22 +17,60 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    html, body, [class*="css"]  {
+    html, body, [class*="css"] {
         direction: rtl;
         text-align: right;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     .stTabs [data-baseweb="tab-list"] {
         gap: 12px;
+        direction: rtl;
     }
     .stTabs [data-baseweb="tab"] {
         font-size: 16px;
         font-weight: bold;
     }
+    .rtl-box {
+        direction: rtl;
+        text-align: right;
+        background-color: #f8fafc;
+        border-right: 4px solid #0284c7;
+        border-radius: 6px;
+        padding: 14px 18px;
+        margin-bottom: 12px;
+        line-height: 1.9;
+        color: #1e293b;
+        font-size: 15.5px;
+    }
+    .rtl-box h4 {
+        margin: 0 0 8px 0;
+        color: #0369a1;
+        font-size: 17px;
+    }
+    .ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    .main-banner {
+        direction: rtl;
+        text-align: right;
+        background: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 100%);
+        border-right: 5px solid #0284c7;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+    }
 </style>
 """, unsafe_allow_html=True)
 
 R_GAS = 8.314  # J/(mol·K)
+
+def ltr(text: str) -> str:
+    """عزل أي رمز أو رقم أو معادلة إنجليزية داخل النص العربي."""
+    return f'<span class="ltr" dir="ltr">{text}</span>'
 
 # ---------------------------------------------------------
 # 2. دوال النماذج الرياضية للامتزاز (Isotherm Models)
@@ -127,20 +165,41 @@ def fit_isotherms_linear_and_nonlinear(Ce, qe, T_C):
     return results
 
 # ---------------------------------------------------------
-# 3. واجهة التطبيق الرئيسية
+# 3. العنوان الرئيسي وحقول الإدخال العامة (قابلة للتخصيص لكل طالب)
 # ---------------------------------------------------------
-st.title("🧪 منصة تحليل ونمذجة الامتزاز الكيميائي الشاملة")
-st.markdown("إعداد وإشراف: **د. إيمان مصطفى البكري** — أداة بحثية تفاعلية لحساب وتفسير **نماذج الإيزوثيرم الخمسة، الحركية، والترموديناميك**")
+st.markdown("""
+<div class="main-banner">
+    <h2 style="margin:0; color:#0c4a6e;">🧪 منصة تحليل ونمذجة الامتزاز الكيميائي الشاملة</h2>
+    <p style="margin:6px 0 0 0; color:#334155;">إعداد وإشراف: <b>د. إيمان مصطفى البكري</b> — أداة بحثية عامة لحساب وتفسير نماذج الإيزوثيرم الخمسة، الحركية، والترموديناميك</p>
+</div>
+""", unsafe_allow_html=True)
 
-with st.sidebar:
-    st.header("⚙️ معلومات الدراسة الأساسية")
-    adsorbent_name = st.text_input("اسم المادة المازّة (Adsorbent)", value="تفل قصب السكر غير المعالج")
-    adsorbate_name = st.text_input("اسم المادة الملوّثة / الممتزّة (Adsorbate)", value="أزرق الميثيلين (Methylene Blue)")
-    T_celsius = st.number_input("درجة الحرارة (°C)", value=25.0, step=5.0)
-    mass_g = st.number_input("كتلة المادة المازّة m (g)", value=0.20, min_value=0.0001, step=0.05, format="%.4f")
-    volume_L = st.number_input("حجم المحلول V (L)", value=0.10, min_value=0.0001, step=0.05, format="%.4f")
-    st.divider()
-    st.info("يتم حساب كمية الامتزاز تلقائياً وفق المعادلة:\n$$q_e = \\frac{(C_0 - C_e) \\cdot V}{m}$$\nونسبة الإزالة:\n$$R\\% = \\frac{C_0 - C_e}{C_0} \\times 100$$")
+with st.expander("⚙️ بيانات الدراسة الأساسية (اضغط لتخصيص اسم مادتك والملوّث ودرجة الحرارة)", expanded=True):
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        adsorbent_name = st.text_input(
+            "اسم المادة المازّة (اختياري):",
+            value="",
+            placeholder="مثال: تفل قصب السكر، كربون منشط، كيتوزان..."
+        )
+    with col2:
+        adsorbate_name = st.text_input(
+            "اسم المادة الملوّثة / الممتزّة (اختياري):",
+            value="",
+            placeholder="مثال: أزرق الميثيلين، أيونات الرصاص..."
+        )
+    with col3:
+        T_celsius = st.number_input("درجة حرارة تجربة الإيزوثيرم (°C):", value=25.0, step=5.0)
+
+    col4, col5 = st.columns(2)
+    with col4:
+        mass_g = st.number_input("كتلة المادة المازّة m (g):", value=0.20, min_value=0.0001, step=0.05, format="%.4f")
+    with col5:
+        volume_L = st.number_input("حجم المحلول V (L):", value=0.10, min_value=0.0001, step=0.05, format="%.4f")
+
+# أسماء افتراضية مهنية في حال ترك الطالب الخانة فارغة
+display_adsorbent = adsorbent_name.strip() if adsorbent_name.strip() else "المادة المازّة المدروسة"
+display_adsorbate = adsorbate_name.strip() if adsorbate_name.strip() else "المادة الممتزّة (الملوّث)"
 
 tabs = st.tabs([
     "1️⃣ الإيزوثيرم والنماذج الخمسة",
@@ -153,13 +212,14 @@ tabs = st.tabs([
 # التبويب الأول: الإيزوثيرم والنماذج الخمسة
 # ---------------------------------------------------------
 with tabs[0]:
-    st.subheader(f"بيانات التوازن — {adsorbent_name} / {adsorbate_name} عند {T_celsius} °C")
+    st.markdown(f"### بيانات التوازن — {display_adsorbate} على {display_adsorbent} عند {ltr(f'{T_celsius:.1f} °C')}", unsafe_allow_html=True)
 
     default_data = pd.DataFrame({
         "C0 (mg/L)": [100.0, 200.0, 300.0, 400.0, 500.0],
         "Ce (mg/L)": [1.90, 17.50, 37.80, 69.70, 139.20]
     })
 
+    st.write("يمكنك تعديل القيم التجريبية أدناه مباشرةً أو إضافة صفوف جديدة:")
     edited_df = st.data_editor(default_data, num_rows="dynamic", use_container_width=True)
     df_calc = edited_df.dropna().copy()
     df_calc = df_calc[(df_calc["C0 (mg/L)"] > 0) & (df_calc["Ce (mg/L)"] > 0) & (df_calc["C0 (mg/L)"] > df_calc["Ce (mg/L)"])]
@@ -199,7 +259,7 @@ with tabs[0]:
         ax.plot(Ce_smooth, freundlich_func(Ce_smooth, res["Freundlich"]["nonlinear"]["KF"], res["Freundlich"]["nonlinear"]["n"]), "--", label="Freundlich (NL)", linewidth=2)
         ax.set_xlabel("Ce (mg/L)")
         ax.set_ylabel("qe (mg/g)")
-        ax.set_title(f"Adsorption Isotherms ({adsorbate_name} on {adsorbent_name}, {T_celsius}°C)")
+        ax.set_title(f"Adsorption Isotherms ({T_celsius}°C)")
         ax.grid(True, alpha=0.3)
         ax.legend()
         st.pyplot(fig)
@@ -262,111 +322,150 @@ with tabs[1]:
 # ---------------------------------------------------------
 with tabs[2]:
     st.subheader("⏱️ نمذجة الحركية (Pseudo-First-Order & Pseudo-Second-Order)")
-    st.write("أدخل بيانات الزمن (min) والكمية الممتزّة $q_t$ (mg/g) لحساب ثوابت السرعة $k_1$ و$k_2$:")
-
-    kinetic_mode = st.radio(
-        "اختر وضع العرض:",
-        ["إدخال بيانات تجريبية (الزمن t مقابل qt)", "مراجعة ملخص نتائج البحث (تفل قصب السكر)"],
-        horizontal=True
-    )
+    col_k1, col_k2 = st.columns(2)
+    with col_k1:
+        T_kinetic = st.number_input("درجة حرارة تجربة الحركية (°C):", value=float(T_celsius), step=5.0)
+    with col_k2:
+        qe_exp_input = st.number_input("قيمة التوازن التجريبية qe,exp (mg/g):", value=131.10, min_value=0.01, step=1.0)
 
     pfo_r2, pso_r2 = np.nan, np.nan
     k1_val, k2_val, qe_pfo, qe_pso = np.nan, np.nan, np.nan, np.nan
 
-    if kinetic_mode == "إدخال بيانات تجريبية (الزمن t مقابل qt)":
-        qe_exp_input = st.number_input("قيمة التوازن التجريبية qe,exp (mg/g)", value=131.10, min_value=0.01, step=1.0)
-        kin_default = pd.DataFrame({
-            "t (min)": [5.0, 10.0, 20.0, 30.0, 45.0, 60.0, 90.0],
-            "qt (mg/g)": [75.0, 98.0, 115.0, 123.0, 128.0, 130.0, 131.0]
-        })
-        kin_df = st.data_editor(kin_default, num_rows="dynamic", use_container_width=True)
-        k_clean = kin_df.dropna().copy()
-        k_clean = k_clean[(k_clean["t (min)"] > 0) & (k_clean["qt (mg/g)"] > 0)]
+    kin_default = pd.DataFrame({
+        "t (min)": [5.0, 10.0, 20.0, 30.0, 45.0, 60.0, 90.0],
+        "qt (mg/g)": [75.0, 98.0, 115.0, 123.0, 128.0, 130.0, 131.0]
+    })
+    st.write("أدخل بيانات الزمن (min) والكمية الممتزّة qt (mg/g) لتجربتك:")
+    kin_df = st.data_editor(kin_default, num_rows="dynamic", use_container_width=True)
+    k_clean = kin_df.dropna().copy()
+    k_clean = k_clean[(k_clean["t (min)"] > 0) & (k_clean["qt (mg/g)"] > 0)]
 
-        if len(k_clean) >= 3:
-            t_vals = k_clean["t (min)"].values
-            qt_vals = k_clean["qt (mg/g)"].values
+    if len(k_clean) >= 3:
+        t_vals = k_clean["t (min)"].values
+        qt_vals = k_clean["qt (mg/g)"].values
 
-            # 1. Pseudo-First-Order: ln(qe - qt) = ln(qe) - k1 * t
-            valid_pfo = qt_vals < qe_exp_input
-            if np.sum(valid_pfo) >= 2:
-                sl1, int1, r1, _, _ = linregress(t_vals[valid_pfo], np.log(qe_exp_input - qt_vals[valid_pfo]))
-                k1_val = -sl1
-                qe_pfo = np.exp(int1)
-                pfo_r2 = r1 ** 2
+        # 1. Pseudo-First-Order
+        valid_pfo = qt_vals < qe_exp_input
+        if np.sum(valid_pfo) >= 2:
+            sl1, int1, r1, _, _ = linregress(t_vals[valid_pfo], np.log(qe_exp_input - qt_vals[valid_pfo]))
+            k1_val = -sl1
+            qe_pfo = np.exp(int1)
+            pfo_r2 = r1 ** 2
 
-            # 2. Pseudo-Second-Order: t/qt = 1/(k2 * qe^2) + t/qe
-            sl2, int2, r2, _, _ = linregress(t_vals, t_vals / qt_vals)
-            qe_pso = 1.0 / sl2
-            k2_val = (sl2 ** 2) / int2
-            pso_r2 = r2 ** 2
+        # 2. Pseudo-Second-Order
+        sl2, int2, r2, _, _ = linregress(t_vals, t_vals / qt_vals)
+        qe_pso = 1.0 / sl2
+        k2_val = (sl2 ** 2) / int2
+        pso_r2 = r2 ** 2
 
-            kin_summary = pd.DataFrame([
-                {"النموذج الحركي": "Pseudo-First-Order (PFO)", "qe,cal (mg/g)": round(qe_pfo, 3), "الثابت": f"k1 = {k1_val:.5f} min⁻¹", "R²": round(pfo_r2, 4)},
-                {"النموذج الحركي": "Pseudo-Second-Order (PSO)", "qe,cal (mg/g)": round(qe_pso, 3), "الثابت": f"k2 = {k2_val:.5f} g/(mg·min)", "R²": round(pso_r2, 4)}
-            ])
-            st.dataframe(kin_summary, use_container_width=True)
+        kin_summary = pd.DataFrame([
+            {"النموذج الحركي": "Pseudo-First-Order (PFO)", "qe,cal (mg/g)": round(qe_pfo, 3), "الثابت": f"k1 = {k1_val:.5f} min⁻¹", "R²": round(pfo_r2, 4)},
+            {"النموذج الحركي": "Pseudo-Second-Order (PSO)", "qe,cal (mg/g)": round(qe_pso, 3), "الثابت": f"k2 = {k2_val:.5f} g/(mg·min)", "R²": round(pso_r2, 4)}
+        ])
+        st.dataframe(kin_summary, use_container_width=True)
 
-            fig_kin, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4), dpi=150)
-            if np.sum(valid_pfo) >= 2:
-                ax1.scatter(t_vals[valid_pfo], np.log(qe_exp_input - qt_vals[valid_pfo]), color="teal", label="Experimental")
-                ax1.plot(t_vals[valid_pfo], int1 + sl1 * t_vals[valid_pfo], color="orange", label=f"PFO Fit (R²={pfo_r2:.4f})")
-            ax1.set_xlabel("t (min)")
-            ax1.set_ylabel("ln(qe - qt)")
-            ax1.set_title("Pseudo-First-Order")
-            ax1.grid(True, alpha=0.3)
-            ax1.legend()
+        fig_kin, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4), dpi=150)
+        if np.sum(valid_pfo) >= 2:
+            ax1.scatter(t_vals[valid_pfo], np.log(qe_exp_input - qt_vals[valid_pfo]), color="teal", label="Experimental")
+            ax1.plot(t_vals[valid_pfo], int1 + sl1 * t_vals[valid_pfo], color="orange", label=f"PFO Fit (R²={pfo_r2:.4f})")
+        ax1.set_xlabel("t (min)")
+        ax1.set_ylabel("ln(qe - qt)")
+        ax1.set_title(f"Pseudo-First-Order ({T_kinetic}°C)")
+        ax1.grid(True, alpha=0.3)
+        ax1.legend()
 
-            ax2.scatter(t_vals, t_vals / qt_vals, color="purple", label="Experimental")
-            ax2.plot(t_vals, int2 + sl2 * t_vals, color="green", label=f"PSO Fit (R²={pso_r2:.4f})")
-            ax2.set_xlabel("t (min)")
-            ax2.set_ylabel("t / qt (min·g/mg)")
-            ax2.set_title("Pseudo-Second-Order")
-            ax2.grid(True, alpha=0.3)
-            ax2.legend()
-            st.pyplot(fig_kin)
-    else:
-        st.write("### ملخص نتائج الحركية المرجعية من دراسة تفل قصب السكر غير المعالج")
-        ref_kin = pd.DataFrame({
-            "C0 (mg/L)": [100, 200, 300, 400, 500],
-            "qe,exp (mg/g)": [49.05, 91.25, 131.10, 165.15, 180.40],
-            "PFO: qe,cal (mg/g)": [4.27, 8.28, 16.40, 14.93, 17.43],
-            "PFO: k1 (min⁻¹)": [0.023, 0.025, 0.033, 0.0359, 0.0386],
-            "PFO: R²": [0.981, 0.942, 0.967, 0.893, 0.9354],
-            "PSO: qe,cal (mg/g)": [49.50, 92.59, 133.33, 166.67, 181.81],
-            "PSO: k2 (g/mg·min)": [0.012, 0.0065, 0.00405, 0.005, 0.00445],
-            "PSO: R²": [0.9997, 0.9997, 0.9998, 0.9999, 0.9999]
-        })
-        st.dataframe(ref_kin, use_container_width=True)
-        st.success("تتطابق قيم $q_{e,\\text{cal}}$ في نموذج **Pseudo-Second-Order** بدقة عالية جداً مع القيم التجريبية $q_{e,\\text{exp}}$ عبر جميع التراكيز ($R^2 \\ge 0.9997$).")
+        ax2.scatter(t_vals, t_vals / qt_vals, color="purple", label="Experimental")
+        ax2.plot(t_vals, int2 + sl2 * t_vals, color="green", label=f"PSO Fit (R²={pso_r2:.4f})")
+        ax2.set_xlabel("t (min)")
+        ax2.set_ylabel("t / qt (min·g/mg)")
+        ax2.set_title(f"Pseudo-Second-Order ({T_kinetic}°C)")
+        ax2.grid(True, alpha=0.3)
+        ax2.legend()
+        st.pyplot(fig_kin)
 
 # ---------------------------------------------------------
-# التبويب الرابع: التفسير العلمي التلقائي
+# التبويب الرابع: التفسير العلمي التلقائي العميق (RTL بالكامل + عزل المعادلات)
 # ---------------------------------------------------------
 with tabs[3]:
-    st.subheader("🧠 التفسير العلمي الآلي للنتائج")
+    st.subheader("🧠 التفسير العلمي المتكامل للنتائج")
+
     if len(df_calc) >= 3:
         best_model = summary_df.loc[summary_df["R² (خطي)"].idxmax(), "النموذج (Model)"]
         best_r2 = summary_df["R² (خطي)"].max()
+        qmax_val = res["Langmuir"]["nonlinear"]["qmax (mg/g)"]
+        KL_val = res["Langmuir"]["nonlinear"]["KL (L/mg)"]
+        RL_val = res["Langmuir"]["nonlinear"]["RL (at Cmax)"]
+        r2_L_nl = res["Langmuir"]["nonlinear"]["R²"]
+        rmse_L = res["Langmuir"]["nonlinear"]["RMSE"]
+
+        KF_val = res["Freundlich"]["linear"]["KF"]
         n_val = res["Freundlich"]["linear"]["n"]
         inv_n_val = res["Freundlich"]["linear"]["1/n"]
+        r2_F_nl = res["Freundlich"]["nonlinear"]["R²"]
+        rmse_F = res["Freundlich"]["nonlinear"]["RMSE"]
+
+        bT_val = res["Temkin"]["linear"]["bT (J/mol)"]
+        KT_val = res["Temkin"]["linear"]["KT (L/mg)"]
+
         E_val = res["D-R"]["linear"]["ED (J/mol)"]
-        RL_val = res["Langmuir"]["nonlinear"]["RL (at Cmax)"]
+        qD_val = res["D-R"]["linear"]["qD (mg/g)"]
+
+        n_halsey = res["Halsey"]["linear"]["n"]
+
+        rl_text = "ملائم ومُفضَّل (Favorable)" if 0 < RL_val < 1 else ("خطي" if RL_val == 1 else "غير ملائم")
+        n_text = "الامتزاز مُفضَّل فيزيائياً ويدل على سطح غير متجانس بدرجة واضحة" if 0 < inv_n_val < 1 else "الامتزاز غير مفضل عند هذا النطاق من التراكيز"
+        ed_text = "امتزاز فيزيائي (Physisorption) تسيطر عليه قوى فان دير فالس والروابط الضعيفة" if E_val < 8000 else ("تبادل أيوني / امتزاز كيميائي متوسط (Chem/Ion-exchange)" if E_val <= 16000 else "امتزاز كيميائي قوي (Chemisorption)")
+        nl_winner = "Langmuir" if r2_L_nl >= r2_F_nl else "Freundlich"
 
         st.markdown(f"""
-        * **أفضل نموذج إيزوثيرم عند {T_celsius} °C:** نموذج **{best_model}** بمعامل ارتباط خطي ($R^2 = {best_r2:.4f}$).
-        * **طبيعة السطح من Freundlich:** قيمة $1/n = {inv_n_val:.4f}$ وقيمة $n = {n_val:.3f}$؛ {"مما يدل على أن الامتزاز **مُفضَّل فيزيائياً (Favorable)** ويميل السطح إلى عدم التجانس." if 0 < inv_n_val < 1 else "مما يدل على أن الامتزاز غير مفضل عند هذا النطاق."}
-        * **معامل الفصل $R_L$ من Langmuir:** القيمة المحسوبة عند أعلى تركيز هي $R_L = {RL_val:.4f}$ ({"ملائم ومفضّل لأن $0 < R_L < 1$" if 0 < RL_val < 1 else "غير ملائم"}).
-        * **آلية الامتزاز من طاقة Dubinin–Radushkevich ($E_D$):** القيمة المحسوبة هي $E_D = {E_val:,.2f}\\text{{ J/mol}}$ ({"أقل من 8 kJ/mol، مما يشير إلى **امتزاز فيزيائي (Physisorption)**" if E_val < 8000 else "بين 8 و16 kJ/mol مما يشير إلى تبادل أيوني / امتزاز كيميائي"}).
-        """)
+        <div class="rtl-box">
+            <h4>أولاً: تحليل وتفسير نماذج الإيزوثيرم عند درجة حرارة {ltr(f'{T_celsius:.1f} °C')} ({display_adsorbate} على {display_adsorbent})</h4>
+            <ul>
+                <li><b>النموذج الأفضل تطابقاً (الخطي):</b> حقّق نموذج <b>{best_model}</b> أعلى معامل ارتباط خطي {ltr(f'R² = {best_r2:.4f}')}.</li>
+                <li><b>التحقق بالانحدار غير الخطي (الأدق للنشر العلمي):</b> عند مقارنة الخطأ المعياري وملاءمة المنحنى الأصلي، يتفوّق نموذج <b>{nl_winner}</b> ({ltr(f'Langmuir: R² = {r2_L_nl:.4f}, RMSE = {rmse_L:.2f}')} مقابل {ltr(f'Freundlich: R² = {r2_F_nl:.4f}, RMSE = {rmse_F:.2f}')}).</li>
+                <li><b>دلالة معاملات {ltr('Langmuir')}:</b> بلغت السعة القصوى للطبقة الأحادية {ltr(f'qmax = {qmax_val:.2f} mg/g')} وثابت الألفة {ltr(f'KL = {KL_val:.4f} L/mg')}. كما بلغ معامل الفصل عند أعلى تركيز {ltr(f'RL = {RL_val:.4f}')}، وبما أن {ltr('0 < RL < 1')} فإن العملية تُصنَّف بأنها <b>{rl_text}</b>.</li>
+                <li><b>دلالة معاملات {ltr('Freundlich')}:</b> بلغت سعة الامتزاز التقريبية {ltr(f'KF = {KF_val:.2f}')}، وقيمة مؤشر التجانس {ltr(f'1/n = {inv_n_val:.4f}')} ({ltr(f'n = {n_val:.3f}')})، مما يؤكد أن <b>{n_text}</b>.</li>
+                <li><b>دلالة نموذج {ltr('Temkin')}:</b> بلغ ثابت طاقة الربط المرتبط بحرارة الامتزاز {ltr(f'bT = {bT_val:.2f} J/mol')} وثابت التوازن {ltr(f'KT = {KT_val:.3f} L/mg')}، وهو ما يعكس تناقص حرارة الامتزاز خطياً مع زيادة تغطية السطح نتيجة التداخلات بين الجزيئات الممتزّة.</li>
+                <li><b>آلية الامتزاز وفق {ltr('Dubinin–Radushkevich (D-R)')}:</b> بلغت السعة النظرية للمسام {ltr(f'qD = {qD_val:.2f} mg/g')} وطاقة الامتزاز الحرّة {ltr(f'ED = {E_val:,.2f} J/mol')} ({ltr(f'{E_val/1000:.2f} kJ/mol')})، مما يُشير إلى أن الآلية الغالبة هي <b>{ed_text}</b>.</li>
+                <li><b>دلالة نموذج {ltr('Halsey')}:</b> قيمة {ltr(f'n = {n_halsey:.3f}')} تصف احتمالية الامتزاز متعدد الطبقات على سطح غير متجانس وتتكامل مع دلالات {ltr('Freundlich')}.</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
     if len(t_clean) >= 2:
+        dg_min = t_clean["ΔG° (J/mol)"].min()
+        dg_max = t_clean["ΔG° (J/mol)"].max()
+        spont_text = "تلقائية (Spontaneous) في جميع الدرجات المدروسة" if dg_max < 0 else ("غير تلقائية في الظروف القياسية (تحتاج طاقة/تحفيز حراري)" if dg_min > 0 else "تتحول من غير تلقائية إلى تلقائية مع ارتفاع درجة الحرارة")
+        dh_text = "ماصّة للحرارة (Endothermic)؛ لذا تتحسّن السعة عادةً برفع درجة الحرارة" if dH > 0 else "طاردة للحرارة (Exothermic)؛ لذا يُفضَّل العمل عند درجات حرارة منخفضة"
+        ds_text = "زيادة العشوائية ودرجة الحرية الجزيئية عند السطح الفاصل صلب–سائل" if dS > 0 else "نقصان العشوائية وزيادة انتظام الجزيئات عند سطح الامتزاز"
+
         st.markdown(f"""
-        * **التفسير الترموديناميكي (Van't Hoff):**
-          * إشارة **$\\Delta H^\\circ = {dH:,.2f}\\text{{ J/mol}}$** تشير إلى أن العملية **{"ماصّة للحرارة (Endothermic)" if dH > 0 else "طاردة للحرارة (Exothermic)"}**.
-          * إشارة **$\\Delta S^\\circ = {dS:,.2f}\\text{{ J/mol·K}}$** تشير إلى **{"زيادة العشوائية" if dS > 0 else "نقصان العشوائية"}** عند سطح التماس بين الصلب والسائل.
-        """)
+        <div class="rtl-box">
+            <h4>ثانياً: التحليل الترموديناميكي ({ltr("Van't Hoff")})</h4>
+            <ul>
+                <li><b>الإنثالبي {ltr(f'ΔH° = {dH:,.2f} J/mol')}:</b> تشير الإشارة إلى أن عملية الامتزاز <b>{dh_text}</b>.</li>
+                <li><b>الإنتروبي {ltr(f'ΔS° = {dS:,.2f} J/(mol·K)')}:</b> تشير الإشارة إلى <b>{ds_text}</b>.</li>
+                <li><b>الطاقة الحرّة لجبس {ltr('ΔG°')}:</b> تتراوح بين {ltr(f'{dg_min:,.2f}')} و{ltr(f'{dg_max:,.2f} J/mol')}، مما يدل على أن العملية <b>{spont_text}</b>.</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
     if not np.isnan(pso_r2) and not np.isnan(pfo_r2):
         best_kin = "Pseudo-Second-Order (PSO)" if pso_r2 >= pfo_r2 else "Pseudo-First-Order (PFO)"
+        diff_pso = abs(qe_pso - qe_exp_input)
+        diff_pfo = abs(qe_pfo - qe_exp_input) if not np.isnan(qe_pfo) else np.nan
+        kin_interp = (
+            "يتوافق مع افتراض أن الخطوة المحدِّدة لسرعة الامتزاز تعتمد على التفاعل أو التشارك الإلكتروني بين المواقع النشطة وجزيئات الملوّث"
+            if best_kin == "Pseudo-Second-Order (PSO)"
+            else "يتوافق مع امتزاز سريع في المراحل الأولى يعتمد خطياً على تركيز المواقع الشاغرة"
+        )
         st.markdown(f"""
-        * **التفسير الحركي:** النموذج الأكثر تطابقاً هو **{best_kin}** ($R^2_{{\\text{{PSO}}}} = {pso_r2:.4f}$ مقابل $R^2_{{\\text{{PFO}}}} = {pfo_r2:.4f}$).
-        """)
+        <div class="rtl-box">
+            <h4>ثالثاً: التحليل الحركي عند درجة حرارة {ltr(f'{T_kinetic:.1f} °C')}</h4>
+            <ul>
+                <li><b>النموذج الحركي الأنسب:</b> نموذج <b>{ltr(best_kin)}</b> بمعامل ارتباط {ltr(f'R²(PSO) = {pso_r2:.4f}')} مقابل {ltr(f'R²(PFO) = {pfo_r2:.4f}')}.</li>
+                <li><b>تقارب السعة المحسوبة مع التجريبية ({ltr(f'qe,exp = {qe_exp_input:.2f} mg/g')}):</b> في نموذج {ltr('PSO')} بلغت {ltr(f'qe,cal = {qe_pso:.2f} mg/g')} (فارق مطلق {ltr(f'{diff_pso:.2f} mg/g')})، بينما في {ltr('PFO')} بلغت {ltr(f'qe,cal = {qe_pfo:.2f} mg/g')} (فارق مطلق {ltr(f'{diff_pfo:.2f} mg/g')}).</li>
+                <li><b>التفسير الميكانيكي:</b> {kin_interp}.</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
